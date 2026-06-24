@@ -1,0 +1,75 @@
+---
+title: "M12"
+author: "Sauzan"
+format: html
+editor: visual
+---
+
+## M12
+
+Import package yang di pakai
+
+```{r}
+library(readxl)
+library(dplyr)
+library(openxlsx)
+```
+
+Menginport file Destinasi_Indonesia.xlsx
+
+```{r}
+file_path <- "D:/kuliah/SMI/M12/Data Wilayah-Destinasi-Pengunjung.xlsx"
+```
+
+Membaca setiap sheet dari file excel tersebut
+
+```{r}
+tabel_wilayah <- read_excel(file_path, sheet = "Tabel Wilayah")
+tabel_destinasi <- read_excel(file_path, sheet = "Tabel Destinasi")
+tabel_pengunjung <- read_excel(file_path, sheet = "Tabel Pengunjung")
+```
+
+Gabung tabel pengunjugn dan tabel destinasi
+
+```{r}
+gabung_tabel <- tabel_pengunjung %>%
+  left_join(tabel_destinasi, by = c("Kode_Destinasi" = "Kode_Destinasi"))
+```
+
+Gabung tabel hasil penggabungan yang pertama dengan tabel wilayah
+
+```{r}
+gabung_tabel <- gabung_tabel %>%
+  left_join(tabel_wilayah, by = c("Kode_Wilayah" = "Kode_wilayah"))
+```
+
+Membuat kolom baru dan menghitung total pengunjung
+
+```{r}
+gabung_tabel <- gabung_tabel %>%
+  mutate(Total_Pengunjung = Pengunjung_Mancanegara + Pengunjung_Nusantara)
+```
+
+Membuat kolom baru dan menghitung total pendapatan
+
+```{r}
+gabung_tabel <- gabung_tabel %>%
+  mutate(Total_Pendapatan = Total_Pengunjung * Harga_Tiket)
+```
+
+Menghapus kolom yang tidak dipakai pada tabel
+
+```{r}
+gabung_tabel <- gabung_tabel %>%
+  select(-Kode_Pengunjung, -Kode_Wilayah)
+```
+
+Menyususn urutan susunan kolom pada tabel
+
+```{r}
+gabung_tabel <- gabung_tabel %>%
+  select(Kode_Destinasi, Nama_Destinasi, Jenis_Destinasi, Deskripsi, 
+         Nama_Kota, Provinsi, Longitude, Latitude, Tahun, 
+         Pengunjung_Mancanegara, Pengunjung_Nusantara, Total_Pengunjung, 
+         Harga_Tiket, Total_Pendapatan)
+```
